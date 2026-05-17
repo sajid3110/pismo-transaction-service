@@ -1,0 +1,195 @@
+basePath: /
+definitions:
+  account.AccountResponse:
+    properties:
+      account_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      created_at:
+        example: "2026-05-17T12:00:00Z"
+        type: string
+      document_number:
+        example: "12345678900"
+        type: string
+    type: object
+  account.CreateAccountRequest:
+    properties:
+      document_number:
+        example: "12345678900"
+        maxLength: 32
+        minLength: 1
+        type: string
+    required:
+    - document_number
+    type: object
+  account.GetAccountResponse:
+    properties:
+      account_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      document_number:
+        example: "12345678900"
+        type: string
+    type: object
+  health.Response:
+    properties:
+      database:
+        example: ok
+        type: string
+      status:
+        example: ok
+        type: string
+    type: object
+  http.ErrorResponseBody:
+    properties:
+      error:
+        type: string
+    type: object
+  transaction.CreateTransactionRequest:
+    properties:
+      account_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      amount:
+        example: 100.5
+        type: number
+      event_date:
+        example: "2026-05-17T12:00:00Z"
+        type: string
+      operation_type_id:
+        example: 1
+        maximum: 4
+        minimum: 1
+        type: integer
+    required:
+    - account_id
+    - amount
+    - operation_type_id
+    type: object
+  transaction.TransactionResponse:
+    properties:
+      account_id:
+        type: string
+      amount:
+        type: number
+      created_at:
+        type: string
+      event_date:
+        type: string
+      operation_type_id:
+        type: integer
+      transaction_id:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: HTTP API for cardholder accounts and transactions.
+  title: Transactions Service API
+  version: "1.0"
+paths:
+  /health:
+    get:
+      description: Returns service health and database connectivity
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/health.Response'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/health.Response'
+      summary: Health check
+      tags:
+      - health
+  /v1/accounts:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new cardholder account
+      parameters:
+      - description: Account payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/account.CreateAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/account.AccountResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.ErrorResponseBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.ErrorResponseBody'
+      summary: Create account
+      tags:
+      - accounts
+  /v1/accounts/{accountId}:
+    get:
+      description: Retrieves account info by account ID
+      parameters:
+      - description: Account ID
+        in: path
+        name: accountId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/account.GetAccountResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.ErrorResponseBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.ErrorResponseBody'
+      summary: Get account
+      tags:
+      - accounts
+  /v1/transactions:
+    post:
+      consumes:
+      - application/json
+      description: Creates a transaction with automatic sign rules by operation type
+      parameters:
+      - description: Transaction payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/transaction.CreateTransactionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/transaction.TransactionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.ErrorResponseBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.ErrorResponseBody'
+      summary: Create transaction
+      tags:
+      - transactions
+swagger: "2.0"

@@ -1,0 +1,26 @@
+[server]
+http_addr = ":8080"
+read_timeout = "10s"
+write_timeout = "10s"
+idle_timeout = "60s"
+shutdown_timeout = "15s"
+
+[log]
+level = "info"
+development = false
+
+[database]
+host = "localhost"
+port = 3306
+user = "root"
+password = ""
+name = "visa"
+dsn = "root:@tcp(localhost:3306)/visa?parseTime=true&multiStatements=true"
+max_open_conns = 25
+max_idle_conns = 5
+conn_max_lifetime = "5m"
+
+[tracing]
+enabled = false
+endpoint = "localhost:4317"
+service_name = "transactions-service"

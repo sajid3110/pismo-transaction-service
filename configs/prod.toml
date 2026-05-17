@@ -1,0 +1,10 @@
+[log]
+level = "warn"
+development = false
+
+[tracing]
+enabled = true
+endpoint = "otel-collector:4317"
+
+[database]
+max_open_conns = 50
